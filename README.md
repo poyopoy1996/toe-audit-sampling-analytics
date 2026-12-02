@@ -4,8 +4,8 @@ A Streamlit application for analyzing a Test of Operating Effectiveness (TOE) wo
 
 ## Files
 
-- `app.py` — Streamlit application
-- `requirements.txt` — Python dependencies
+- `app.py` — Streamlit application, including PDF and Excel exports
+- `requirements.txt` — Python dependencies (including ReportLab and Matplotlib for PDF generation)
 - `.gitignore` — excludes local environments and temporary files
 
 ## Expected workbook format
@@ -64,7 +64,7 @@ Open the local URL printed in the terminal, usually `http://localhost:8501`.
 4. Create an app and select the repository, branch (`main`), and entrypoint (`app.py`).
 5. Deploy.
 
-Do not upload completed TOE workbooks, client information, or audit evidence to a public repository. The application processes uploaded workbooks in the app session and does not save them to the repository.
+Do not upload completed TOE workbooks, client information, or audit evidence to a public repository. The application processes uploaded workbooks in the app session and does not save them to the repository. The PDF report is generated from the current analysis session and includes an executive snapshot, sampling parameters, attribute-level results, charts, code breakdown, statistical analysis, and methodology notes. The Excel export remains available for detailed analysis.
 
 ## Applicable population when N/A is used
 
