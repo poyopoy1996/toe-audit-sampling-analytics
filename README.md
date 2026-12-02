@@ -1,62 +1,80 @@
-# Audit Sampling Analytics
+# TOE Audit Sampling Analytics
 
-A local Python/Streamlit application for attribute testing, exception visualization, and statistical analysis.
+A Streamlit application for analyzing a Test of Operating Effectiveness (TOE) workbook using the existing two-sheet template.
+
+## Files
+
+- `app.py` — Streamlit application
+- `requirements.txt` — Python dependencies
+- `.gitignore` — excludes local environments and temporary files
+
+## Expected workbook format
+
+The uploaded Excel workbook must contain:
+
+### `Testing Results`
+- `Sample #` — sample identifier
+- `A`, `B`, `C`, etc. — one column per attribute
+- Optional `SelectionMethod` — `Random`, `Systematic`, or `Judgmental` for each sample
+
+### `Testing Attributes`
+- `Letter` — attribute code matching the Results column
+- `Details` — full control attribute description
+
+## TOE result coding
+
+- `p` = Pass
+- Any cell containing `E` = Exception
+- Any cell containing `R` = Enhancement opportunity
+- `N/A` = Not applicable
+
+N/A is counted and reported separately, but excluded from the attribute's applicable-sample denominator. R-coded results are included in the applicable denominator but are not counted as exceptions.
 
 ## Run locally
 
-1. Install Python 3.10 or newer.
-2. Extract this folder.
-3. Open a terminal in the extracted folder.
-4. Create and activate a virtual environment:
+Python 3.10 or newer is recommended.
 
-   Windows:
-   ```powershell
-   py -m venv .venv
-   .venv\Scripts\Activate.ps1
-   ```
+```bash
+python -m venv .venv
+```
 
-   macOS/Linux:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+Windows PowerShell:
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-5. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-6. Start the app:
-   ```bash
-   streamlit run app.py
-   ```
-7. Open the local URL shown in the terminal (usually http://localhost:8501).
+WSL / Linux / macOS:
+```bash
+source .venv/bin/activate
+```
 
-## Input format
+Install dependencies and run:
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-Upload an Excel workbook with:
-- `Results` sheet: one row per sample, a `SampleID` column, optional `SelectionMethod` column, and one column per attribute.
-- `Attributes` sheet (optional): `AttributeID` and `AttributeName` columns.
+Open the local URL printed in the terminal, usually `http://localhost:8501`.
 
-Accepted outcome values:
-- Pass: `Pass`, `Passed`, `Met`, `Yes`, `Compliant`, `1`, `True`, `Y`
-- Exception: `Fail`, `Failed`, `Not Met`, `No`, `Exception`, `Noncompliant`, `0`, `False`, `N`
+## Deploy through GitHub and Streamlit Community Cloud
 
-Selection method values:
-- `Random`
-- `Systematic`
-- `Judgmental`
+1. Create a GitHub repository.
+2. Upload `app.py`, `requirements.txt`, and `README.md`.
+3. Go to https://share.streamlit.io and sign in with GitHub.
+4. Create an app and select the repository, branch (`main`), and entrypoint (`app.py`).
+5. Deploy.
 
-If no selection method column is provided, the app applies the single method selected in the interface to every row.
+Do not upload completed TOE workbooks, client information, or audit evidence to a public repository. The application processes uploaded workbooks in the app session and does not save them to the repository.
 
-## Important statistical design
+## Applicable population when N/A is used
 
-- Descriptive results include all uploaded samples.
-- Inferential tests include only Random and Systematic selections.
-- Judgmental selections are excluded from population inference.
-- Finite-population SRS without replacement uses hypergeometric testing for the TDR and an exact upper bound on the population deviation count.
-- Large-population analysis uses exact binomial testing and a Clopper-Pearson upper bound.
-- The expected-rate test is two-sided; the tolerable deviation rate test is one-sided.
-- Multiple attributes are handled with Bonferroni adjustment for the TDR tests.
-- Systematic sampling inference requires a random start and no periodicity. Complex designs (stratified, cluster, unequal-probability, PPS) need additional design-specific methods.
+For finite-population inference, the app provides an editable applicable-population count for each attribute. If some transactions are structurally not applicable to an attribute, enter the number of population items to which that attribute applies. Do not automatically use the total population if the eligible population is smaller.
 
-This is an audit-support tool, not an automatic audit opinion. Review the sampling design, population completeness, exception nature, and professional judgment before concluding on control effectiveness.
+## Statistical limitations
+
+- Judgmental samples are descriptive only and excluded from population-level inference.
+- Finite SRS uses a hypergeometric model; large-population analysis uses exact binomial procedures.
+- Systematic inference requires a random start and no problematic periodicity.
+- This version does not pool Random and Systematic samples and does not support complex stratified, cluster, PPS, or unequal-probability designs.
+- The Clopper-Pearson interval shown is binomial; the finite-population upper deviation bound is calculated separately.
+- Statistical results are audit-support information, not an automatic audit opinion. Validate the sampling design and interpret qualitative exceptions before concluding on control effectiveness.
